@@ -2,7 +2,7 @@
 
 # Changelog
 
-## Unreleased
+## FreeX Media Server 0.21.1 · FreeX Web 1.6.2.1
 
 - **Lighter playback in the browser:** the player made the browser draw far more than the film needs. The time and the
   seek bar are now updated four times per second instead of on every screen refresh (subtitles still appear on time),
