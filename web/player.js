@@ -290,11 +290,34 @@
             }
         }
 
-        let raf = 0;
+        // The time, the seek bar and the subtitles. A few times per second is enough: setting them on
+        // every screen refresh made the browser draw the whole picture again each time, on a 144 Hz
+        // screen six times as often as the film has pictures.
+        const UI_INTERVAL = 250;
+        let uiTimer = 0;
         const loop = () => {
-            updateUi();
-            raf = requestAnimationFrame(loop);
+            clearTimeout(uiTimer);
+            if (!document.hidden) updateUi();
+            uiTimer = setTimeout(loop, untilNextUpdate());
         };
+
+        /** Milliseconds until the next update, sooner than UI_INTERVAL when a subtitle starts or ends. */
+        function untilNextUpdate() {
+            let ms = UI_INTERVAL;
+            if (video.paused || video.readyState < 3) return ms; // the picture stands still
+            const pos = position();
+            for (const c of state.cues) { // sorted by start
+                if (c.start > pos) {
+                    ms = Math.min(ms, c.start - pos);
+                    break;
+                }
+                if (c.end > pos) ms = Math.min(ms, c.end - pos);
+            }
+            return Math.max(10, ms);
+        }
+
+        // At once after a jump or a pause (events can still arrive after the player was closed).
+        for (const ev of ["seeking", "seeked", "playing"]) video.addEventListener(ev, () => player.isConnected && loop());
 
         // ---- starting a stream
         /**
@@ -927,6 +950,8 @@
             } else if (k === "ArrowUp" || k === "ArrowDown") {
                 e.preventDefault();
                 setVolume(currentVolume() + (k === "ArrowUp" ? 0.05 : -0.05));
+            } else if (k === "Tab") {
+                // Shows the controls below, so that the focus can move into them.
             } else if (k === "Escape" && !document.fullscreenElement) {
                 const m = player.querySelector(".player-menu");
                 if (m) m.remove(); else back();
@@ -1292,7 +1317,7 @@
             clearInterval(pollTimer);
             if (roomCode && reportedLoading) roomPost({action: "ready"}).catch(() => null);
             report(true, true);
-            cancelAnimationFrame(raf);
+            clearTimeout(uiTimer);
             clearInterval(interval);
             clearInterval(watchTimer);
             clearInterval(nextTimer);

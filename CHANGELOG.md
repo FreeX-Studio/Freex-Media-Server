@@ -4,6 +4,10 @@
 
 ## Unreleased
 
+- **Lighter playback in the browser:** the player made the browser draw far more than the film needs. The time and the
+  seek bar are now updated four times per second instead of on every screen refresh (subtitles still appear on time),
+  hidden controls are no longer drawn (the blur behind them was), and in full screen the picture is no longer drawn
+  twice. FreeX Web 1.6.2.1
 - **Builds only in GitHub Actions:** the `Jenkinsfile` is gone; GitHub Actions builds, tests and makes the releases
 
 ## FreeX Media Server 0.21.0 · FreeX Web 1.6.2.0
